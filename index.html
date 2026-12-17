@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIPERFAS - Pelaporan Fasilitas UIN Malang</title>
+    <style>
+        :root {
+            --biru-utama: #0f4c81;
+            --biru-gelap: #093154;
+            --hijau-uin: #0b6e4f;
+            --hijau-cerah: #14966d;
+            --kuning-aksen: #f5b700;
+            --kuning-lembut: #fff8db;
+            --latar: #f0f5f9;
+            --putih: #ffffff;
+            --teks: #1e293b;
+            --abu: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--latar);
+            color: var(--teks);
+            line-height: 1.6;
+            padding-bottom: 100px;
+        }
+
+        /* Header dengan Gradasi Biru - Hijau dan Garis Kuning */
+        header {
+            background: linear-gradient(135deg, #0f4c81 0%, #0d5e68 50%, #0b6e4f 100%);
+            color: #ffffff;
+            padding: 22px 20px;
+            border-bottom: 5px solid var(--kuning-aksen);
+            box-shadow: 0 4px 14px rgba(9, 49, 84, 0.22);
+        }
+
+        .header-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .brand-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Wadah Logo Ulul Albab */
+        .logo-box {
+            width: 62px;
+            height: 70px;
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 14px;
+            padding: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2.5px solid var(--kuning-aksen);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+            flex-shrink: 0;
+        }
+
+        .logo-box img, .logo-box svg {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .brand h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .badge-kampus {
+            background-color: var(--kuning-aksen);
+            color: var(--biru-gelap);
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 4px 11px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+        }
+
+        .brand p {
+            font-size: 0.88rem;
+            color: #e2f1f8;
+            margin-top: 3px;
+        }
+
+        /* Kontrol Header Kanan */
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .sync-status {
+            background: rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            padding: 6px 13px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            border: 1px solid rgba(255,255,255,0.25);
+        }
+
+        .dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background-color: var(--kuning-aksen);
+            display: inline-block;
+        }
+
+        .dot.online { background-color: #4ade80; }
+        .dot.error { background-color: #f87171; }
+
+        .btn-admin-toggle {
+            background: rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+            border: 1.5px solid rgba(255, 255, 255, 0.55);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-admin-toggle:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-admin-toggle.aktif {
+            background-color: var(--kuning-aksen);
+            color: var(--biru-gelap);
+            border-color: var(--kuning-aksen);
+        }
+
+        /* Banner Mode Admin */
+        .admin-banner {
+            max-width: 1100px;
+            margin: 14px auto 0;
+            padding: 0 20px;
+            display: none;
+        }
+
+        .admin-banner.tampil {
+            display: block;
+        }
+
+        .admin-banner-inner {
+            background-color: var(--kuning-lembut);
+            border: 1.5px solid var(--kuning-aksen);
+            color: var(--biru-gelap);
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        /* Ringkasan Statistik */
+        .stats-bar {
+            max-width: 1100px;
+            margin: 18px auto 0;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .stat-card {
+            background: var(--putih);
+            padding: 16px 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-card.biru { border-left: 6px solid var(--biru-utama); }
+        .stat-card.kuning { border-left: 6px solid var(--kuning-aksen); }
+        .stat-card.hijau { border-left: 6px solid var(--hijau-uin); }
+
+        .stat-info span {
+            font-size: 0.85rem;
+            color: var(--abu);
+            font-weight: 600;
+        }
+
+        .stat-info h2 {
+            font-size: 1.8rem;
+            color: var(--teks);
+        }
+
+        /* Layout Utama */
+        main {
+            max-width: 1100px;
+            margin: 22px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr 1.4fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 850px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--putih);
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            border-top: 4px solid var(--biru-utama);
+        }
+
+        .card.daftar-card {
+            border-top-color: var(--hijau-uin);
+        }
+
+        .card-title {
+            font-size: 1.18rem;
+            color: var(--biru-utama);
+            margin-bottom: 18px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .card.daftar-card .card-title {
+            color: var(--hijau-uin);
+        }
+
+        /* Form Input */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--teks);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            background-color: #f8fafc;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--hijau-uin);
+            background-color: var(--putih);
+            box-shadow: 0 0 0 3px rgba(11, 110, 79, 0.15);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 85px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(90deg, var(--biru-utama), var(--hijau-uin));
+            color: var(--putih);
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.15s, opacity 0.2s;
+            margin-top: 6px;
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            opacity: 0.93;
+            transform: translateY(-1px);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Filter & Pencarian */
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .filter-bar input {
+            flex: 2;
+            min-width: 160px;
+        }
+
+        .filter-bar select {
+            flex: 1;
+            min-width: 130px;
+        }
+
+        /* Item Laporan */
+        .report-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            max-height: 620px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .report-item {
+            border: 1px solid #e2e8f0;
+            border-left: 5px solid var(--biru-utama);
+            border-radius: 10px;
+            padding: 15px;
+            background: #ffffff;
+            transition: box-shadow 0.2s;
+        }
+
+        .report-item:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.07);
+        }
+
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .report-title {
+            font-weight: 700;
+            font-size: 1.02rem;
+            color: var(--biru-gelap);
+        }
+
+        .report-meta {
+            font-size: 0.8rem;
+            color: var(--abu);
+            margin-bottom: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .report-desc {
+            font-size: 0.9rem;
+            color: #334155;
+            background: #f8fafc;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+        }
+
+        /* Badge Tingkat Kerusakan & Status */
+        .badges {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            font-size: 0.74rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 6px;
+        }
+
+        .sev-ringan {
+            background-color: #e0f2fe;
+            color: var(--biru-utama);
+        }
+
+        .sev-sedang {
+            background-color: var(--kuning-lembut);
+            color: #9a6700;
+            border: 1px solid var(--kuning-aksen);
+        }
+
+        .sev-berat {
+            background-color: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .status-menunggu {
+            background-color: var(--kuning-aksen);
+            color: var(--biru-gelap);
+        }
+
+        .status-proses {
+            background-color: var(--biru-utama);
+            color: var(--putih);
+        }
+
+        .status-selesai {
+            background-color: var(--hijau-uin);
+            color: var(--putih);
+        }
+
+        .report-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            border-top: 1px dashed #e2e8f0;
+            padding-top: 10px;
+            font-size: 0.82rem;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 6px;
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-status {
+            background-color: #e6f4ea;
+            color: var(--hijau-uin);
+        }
+
+        .btn-status:hover {
+            background-color: var(--hijau-uin);
+            color: var(--putih);
+        }
+
+        .btn-hapus {
+            background-color: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .btn-hapus:hover {
+            background-color: #dc2626;
+            color: var(--putih);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 35px 15px;
+            color: var(--abu);
+        }
+
+        /* Modal Login Admin */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(9, 49, 84, 0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-overlay.tampil {
+            display: flex;
+        }
+
+        .modal-box {
+            background: var(--putih);
+            border-radius: 14px;
+            padding: 24px;
+            width: 100%;
+            max-width: 360px;
+            border-top: 5px solid var(--kuning-aksen);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        .modal-box h3 {
+            color: var(--biru-gelap);
+            margin-bottom: 6px;
+        }
+
+        .modal-box p {
+            font-size: 0.84rem;
+            color: var(--abu);
+            margin-bottom: 14px;
+        }
+
+        .modal-btns {
+            display: flex;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .modal-btns button {
+            flex: 1;
+            padding: 9px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-batal {
+            background: #e2e8f0;
+            color: var(--teks);
+        }
+
+        .btn-masuk-admin {
+            background: var(--hijau-uin);
+            color: var(--putih);
+        }
+
+        /* === WIDGET MASKOT CHIBI SAM ALIM === */
+        .sam-alim-widget {
+            position: fixed;
+            bottom: 16px;
+            right: 16px;
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+        }
+
+        .sam-bubble {
+            background: var(--putih);
+            color: var(--biru-gelap);
+            border: 2.5px solid var(--hijau-uin);
+            border-bottom: 4px solid var(--kuning-aksen);
+            padding: 12px 14px;
+            border-radius: 16px 16px 4px 16px;
+            max-width: 265px;
+            font-size: 0.82rem;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+            animation: munculPop 0.3s ease-out;
+        }
+
+        .sam-bubble.sembunyi {
+            display: none;
+        }
+
+        .sam-bubble-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+            font-weight: 700;
+            color: var(--hijau-uin);
+            font-size: 0.8rem;
+        }
+
+        .sam-close {
+            background: none;
+            border: none;
+            color: var(--abu);
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1.1rem;
+            line-height: 1;
+        }
+
+        .sam-quick-btns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 9px;
+        }
+
+        .sam-qbtn {
+            background: #e6f4ea;
+            color: var(--hijau-uin);
+            border: 1px solid #b7e1cd;
+            border-radius: 12px;
+            padding: 4px 9px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .sam-qbtn:hover {
+            background: var(--hijau-uin);
+            color: var(--putih);
+        }
+
+        .sam-avatar-btn {
+            width: 102px;
+            height: 112px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.24));
+            animation: samMengambang 2.8s ease-in-out infinite;
+            transition: transform 0.2s;
+        }
+
+        .sam-avatar-btn:hover {
+            transform: scale(1.07);
+        }
+
+        .sam-avatar-btn img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .jempol-gerak {
+            transform-origin: 42px 86px;
+            animation: goyangJempol 1.8s ease-in-out infinite;
+        }
+
+        @keyframes samMengambang {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        @keyframes goyangJempol {
+            0%, 100% { transform: rotate(0deg); }
+            30% { transform: rotate(-10deg); }
+            60% { transform: rotate(6deg); }
+        }
+
+        @keyframes munculPop {
+            from { opacity: 0; transform: translateY(10px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+            font-size: 0.85rem;
+            color: var(--abu);
+            border-top: 1px solid #cbd5e1;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-container">
+            <div class="brand-wrapper">
+                <!-- Logo Kaligrafi Ulul Albab UIN Malang (Heksagon Hijau & Kuning Emas) -->
+                <div class="logo-box" title="Logo UIN Maulana Malik Ibrahim Malang">
+                    <img src="logo-uin.png" alt="Logo UIN Malang" onerror="this.style.display='none'; document.getElementById('logoSvgFallback').style.display='block';">
+                    <svg id="logoSvgFallback" style="display:none;" viewBox="0 0 200 225">
+                        <!-- Sisi Kiri Heksagon: Kaligrafi Hijau Tua (#0a6836) "Al-Albab" -->
+                        <g fill="#0a6836">
+                            <!-- Alif kiri luar & titik bawah -->
+                            <path d="M12,68 L23,62 L23,146 L42,157 L42,169 L12,152 Z"/>
+                            <polygon points="12,161 23,167 23,178 12,172"/>
+                            <!-- Lam-Ba kedua & titik bawah -->
+                            <path d="M31,57 L42,51 L42,139 L63,151 L63,163 L31,145 Z"/>
+                            <polygon points="48,181 59,187 59,198 48,192"/>
+                            <!-- Alif tengah atas + Lam-Alif tengah -->
+                            <polygon points="51,45 62,39 62,132 51,126"/>
+                            <polygon points="71,34 82,28 82,58 71,64"/>
+                            <path d="M71,74 L82,68 L82,162 L95,169 L95,216 L84,210 L84,175 L71,168 Z"/>
+                            <polygon points="69,192 80,198 80,209 69,203"/>
+                        </g>
+
+                        <!-- Sisi Kanan Heksagon: Kaligrafi Emas (#e0a82e) "Ulu" -->
+                        <g fill="#e0a82e">
+                            <!-- Bagian atas: Alif & Lam berlubang -->
+                            <polygon points="105,14 116,8 116,58 128,51 128,14 139,8 139,65 116,78 116,90 139,77 139,106 105,125 105,96 128,83 128,72 105,85"/>
+                            <!-- Lubang kotak kecil di huruf -->
+                            <polygon points="115,98 128,91 128,103 115,110" fill="#ffffff"/>
+                            <!-- Alif-Lam tengah kanan -->
+                            <polygon points="148,24 159,30 159,104 148,110"/>
+                            <path d="M168,36 L179,42 L179,116 L105,157 L105,144 L168,109 Z"/>
+                            <!-- Bagian bawah: Wawu besar & Alif kanan luar -->
+                            <path d="M105,170 L179,129 L179,176 L116,211 L116,216 L105,222 L105,204 L168,169 L168,148 L116,177 L116,192 L105,198 Z"/>
+                            <polygon points="154,158 167,151 167,164 154,171" fill="#ffffff"/>
+                            <polygon points="186,46 196,52 196,173 186,179"/>
+                        </g>
+                    </svg>
+                </div>
+
+                <div class="brand">
+                    <h1>SIPERFAS <span class="badge-kampus">UIN Malang</span></h1>
+                    <p>Sistem Informasi Pelaporan Kerusakan Fasilitas Kampus — UIN Maulana Malik Ibrahim Malang</p>
+                </div>
+            </div>
+
+            <div class="header-controls">
+                <div class="sync-status">
+                    <span class="dot" id="syncDot"></span>
+                    <span id="syncText">Menghubungkan...</span>
+                </div>
+                <button type="button" class="btn-admin-toggle" id="btnAdminToggle">
+                    🔒 Mode Admin: OFF
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Banner Status Mode Admin -->
+    <div class="admin-banner" id="adminBanner">
+        <div class="admin-banner-inner">
+            <span><strong>Mode Admin Sarpras Aktif:</strong> Anda dapat mengubah status tindak lanjut (Menunggu / Diproses / Selesai) dan menghapus laporan.</span>
+            <button type="button" class="btn-sm btn-hapus" id="btnLogoutAdmin">Keluar Mode Admin</button>
+        </div>
+    </div>
+
+    <!-- Statistik Laporan -->
+    <section class="stats-bar">
+        <div class="stat-card biru">
+            <div class="stat-info">
+                <span>Total Laporan Masuk</span>
+                <h2 id="totalCount">0</h2>
+            </div>
+        </div>
+        <div class="stat-card kuning">
+            <div class="stat-info">
+                <span>Menunggu / Diproses</span>
+                <h2 id="prosesCount">0</h2>
+            </div>
+        </div>
+        <div class="stat-card hijau">
+            <div class="stat-info">
+                <span>Selesai Diperbaiki</span>
+                <h2 id="selesaiCount">0</h2>
+            </div>
+        </div>
+    </section>
+
+    <main>
+        <!-- Kolom Kiri: Form Pengaduan -->
+        <section class="card">
+            <h2 class="card-title">Buat Laporan Baru</h2>
+            <form id="formLaporan">
+                <div class="form-group">
+                    <label for="namaPelapor">Nama Pelapor (Mahasiswa / Dosen / Tendik)</label>
+                    <input type="text" id="namaPelapor" placeholder="Contoh: Ahmad Amirul Azzam" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="nimNip">NIM / NIP</label>
+                    <input type="text" id="nimNip" placeholder="Contoh: 2606051100xx" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="lokasiGedung">Lokasi Gedung / Area Kampus</label>
+                    <select id="lokasiGedung" required>
+                        <option value="">-- Pilih Gedung / Lokasi --</option>
+                        <option value="Gedung B.J. Habibie (Fak. Saintek)">Gedung B.J. Habibie (Fak. Saintek)</option>
+                        <option value="Gedung Megawati Soekarnoputri">Gedung Megawati Soekarnoputri</option>
+                        <option value="Gedung Jenderal Besar Soeharto">Gedung Jenderal Besar Soeharto</option>
+                        <option value="Gedung Ir. Soekarno (Rektorat)">Gedung Ir. Soekarno (Rektorat)</option>
+                        <option value="Gedung KH. Abdurrahman Wahid">Gedung KH. Abdurrahman Wahid</option>
+                        <option value="Perpustakaan Pusat">Perpustakaan Pusat</option>
+                        <option value="Masjid Ulul Albab / Masjid At-Tarbiyah">Masjid Ulul Albab / Masjid At-Tarbiyah</option>
+                        <option value="Ma'had Sunan Ampel Al-Aly (Mabna)">Ma'had Sunan Ampel Al-Aly (Mabna)</option>
+                        <option value="Sport Center / Area Parkir">Sport Center / Area Parkir</option>
+                        <option value="Kampus 3 (Batu - Fak. Kedokteran & Farmasi)">Kampus 3 (Batu - Fak. Kedokteran & Farmasi)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="ruangSpesifik">Ruangan / Titik Spesifik</label>
+                    <input type="text" id="ruangSpesifik" placeholder="Contoh: Lab Komputer Lt. 2 / Toilet Timur" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="jenisFasilitas">Nama Fasilitas yang Rusak</label>
+                    <input type="text" id="jenisFasilitas" placeholder="Contoh: Proyektor LCD, AC, Kursi Kuliah, Wi-Fi" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="tingkatKerusakan">Tingkat Kerusakan</label>
+                    <select id="tingkatKerusakan" required>
+                        <option value="Ringan">Ringan (Masih bisa dipakai sebagian)</option>
+                        <option value="Sedang">Sedang (Mengganggu aktivitas perkuliahan)</option>
+                        <option value="Berat">Berat (Rusak total / Membahayakan)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="deskripsi">Deskripsi Detail Kerusakan</label>
+                    <textarea id="deskripsi" placeholder="Jelaskan kondisi kerusakan secara singkat dan jelas..." required></textarea>
+                </div>
+
+                <button type="submit" class="btn-submit" id="btnSubmit">Kirim Laporan Kerusakan</button>
+            </form>
+        </section>
+
+        <!-- Kolom Kanan: Daftar Laporan -->
+        <section class="card daftar-card">
+            <h2 class="card-title">Daftar Laporan Fasilitas (Real-Time)</h2>
+
+            <div class="filter-bar">
+                <input type="text" id="cariInput" placeholder="Cari gedung, fasilitas, atau pelapor...">
+                <select id="filterStatus">
+                    <option value="Semua">Semua Status</option>
+                    <option value="Menunggu">Menunggu</option>
+                    <option value="Diproses">Diproses</option>
+                    <option value="Selesai">Selesai</option>
+                </select>
+            </div>
+
+            <div class="report-list" id="daftarLaporan">
+                <div class="empty-state">
+                    <p>Memuat data dari Cloud Firestore...</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal Login Admin -->
+    <div class="modal-overlay" id="modalAdmin">
+        <div class="modal-box">
+            <h3>Masuk Mode Admin Sarpras</h3>
+            <p>Masukkan PIN Petugas UIN Malang untuk mengelola status perbaikan fasilitas. (PIN default: <strong>uinmalang2026</strong>)</p>
+            <input type="password" id="inputPinAdmin" placeholder="Masukkan PIN Admin...">
+            <div class="modal-btns">
+                <button type="button" class="btn-batal" id="btnBatalAdmin">Batal</button>
+                <button type="button" class="btn-masuk-admin" id="btnKonfirmasiAdmin">Aktifkan Admin</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Widget Interaktif Maskot Chibi Sam Alim UIN Malang -->
+    <div class="sam-alim-widget">
+        <div class="sam-bubble" id="samBubble">
+            <div class="sam-bubble-header">
+                <span>Sam Alim • UIN Malang</span>
+                <button type="button" class="sam-close" id="samClose" title="Tutup sapaan">&times;</button>
+            </div>
+            <div id="samPesan">
+                Assalamu'alaikum! 👋 Saya <strong>Sam Alim</strong>. Ada fasilitas kampus yang rusak? Yuk laporkan biar cepat ditangani!
+            </div>
+            <div class="sam-quick-btns">
+                <button type="button" class="sam-qbtn" data-aksi="isi">Cara Lapor</button>
+                <button type="button" class="sam-qbtn" data-aksi="status">Info Status</button>
+                <button type="button" class="sam-qbtn" data-aksi="sapa">Sapa Sam Alim</button>
+            </div>
+        </div>
+
+        <button type="button" class="sam-avatar-btn" id="samToggle" title="Klik untuk ngobrol dengan Sam Alim">
+            <!-- Jika file sam-alim.png ada, otomatis dipakai; jika belum, tampil ilustrasi chibi Sam Alim -->
+            <img src="sam-alim.png" alt="Sam Alim UIN Malang" onerror="this.style.display='none'; document.getElementById('samSvgFallback').style.display='block';">
+            <svg id="samSvgFallback" style="display:none;" viewBox="0 0 140 155" width="102" height="112">
+                <!-- Puncak Ujung Pena Emas -->
+                <path d="M70,4 L60,24 L80,24 Z" fill="#e5b822" stroke="#164a24" stroke-width="2" stroke-linejoin="round"/>
+                <line x1="70" y1="4" x2="70" y2="17" stroke="#164a24" stroke-width="2"/>
+                <circle cx="70" cy="18" r="2.2" fill="#164a24"/>
+
+                <!-- Kepala Helm Chibi Besar Hijau -->
+                <path d="M26,56 C26,18 114,18 114,56 C114,83 96,95 70,95 C44,95 26,83 26,56 Z" fill="#1b8a38" stroke="#12471f" stroke-width="2.5"/>
+                <!-- Lis Hijau Muda Atas -->
+                <path d="M32,48 C42,35 98,35 108,48" fill="none" stroke="#4cc468" stroke-width="3" stroke-linecap="round"/>
+
+                <!-- Bola Dunia Emas di Dahi -->
+                <circle cx="70" cy="31" r="11.5" fill="#e5b822" stroke="#ffffff" stroke-width="2"/>
+                <ellipse cx="70" cy="31" rx="5.5" ry="11.5" fill="none" stroke="#ffffff" stroke-width="1.3"/>
+                <line x1="58.5" y1="31" x2="81.5" y2="31" stroke="#ffffff" stroke-width="1.3"/>
+                <path d="M60,25 Q70,28 80,25" fill="none" stroke="#ffffff" stroke-width="1.1"/>
+                <path d="M60,37 Q70,34 80,37" fill="none" stroke="#ffffff" stroke-width="1.1"/>
+
+                <!-- Telinga Runcing Putih-Emas Kiri & Kanan -->
+                <path d="M27,54 L11,31 C9,44 13,65 28,69 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M22,53 L15,41 C14,49 16,60 23,63 Z" fill="#e5b822"/>
+                <path d="M113,54 L129,31 C131,44 127,65 112,69 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M118,53 L125,41 C126,49 124,60 117,63 Z" fill="#e5b822"/>
+
+                <!-- Layar Wajah Putih Lebar Berbingkai Perak -->
+                <path d="M35,48 Q70,54 105,48 L101,79 Q70,91 39,79 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="3" stroke-linejoin="round"/>
+
+                <!-- Mata Kiri Besar Berbinar -->
+                <ellipse cx="55" cy="63" rx="6.5" ry="8" fill="#1e293b"/>
+                <circle cx="52.5" cy="59.5" r="2.6" fill="#ffffff"/>
+                <circle cx="57" cy="65.5" r="1.3" fill="#ffffff"/>
+
+                <!-- Mata Kanan Wink (Berkedip Ceria) -->
+                <path d="M80,65 Q86,55 92,65" fill="none" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round"/>
+
+                <!-- Mulut Tersenyum Lebar -->
+                <path d="M63,72 Q70,83 77,72 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.2"/>
+                <path d="M65,76 Q70,81 75,76 Z" fill="#f87171"/>
+
+                <!-- Kerah Emas -->
+                <path d="M52,93 Q70,99 88,93" fill="none" stroke="#e5b822" stroke-width="4" stroke-linecap="round"/>
+
+                <!-- Tubuh Mungil Chibi Hijau -->
+                <path d="M48,96 L92,96 L95,125 L45,125 Z" fill="#1b8a38" stroke="#12471f" stroke-width="2.5" stroke-linejoin="round"/>
+
+                <!-- Perisai Logo UIN Malang di Dada -->
+                <path d="M60,101 L80,101 L80,114 L70,121 L60,114 Z" fill="#ffffff" stroke="#e5b822" stroke-width="2"/>
+                <rect x="64" y="104" width="5" height="9" fill="#0b6e4f"/>
+                <rect x="71" y="104" width="5" height="9" fill="#e5b822"/>
+
+                <!-- Kaki Pendek & Sepatu Bulat Putih-Emas -->
+                <rect x="50" y="125" width="15" height="10" fill="#1b8a38" stroke="#12471f" stroke-width="2"/>
+                <rect x="75" y="125" width="15" height="10" fill="#1b8a38" stroke="#12471f" stroke-width="2"/>
+                <path d="M42,143 C42,133 67,133 67,143 Z" fill="#ffffff" stroke="#12471f" stroke-width="2"/>
+                <rect x="42" y="141" width="25" height="4" rx="2" fill="#e5b822"/>
+                <path d="M73,143 C73,133 98,133 98,143 Z" fill="#ffffff" stroke="#12471f" stroke-width="2"/>
+                <rect x="73" y="141" width="25" height="4" rx="2" fill="#e5b822"/>
+
+                <!-- Tangan Kiri di Pinggang -->
+                <path d="M92,100 Q106,108 95,118" fill="none" stroke="#1b8a38" stroke-width="8" stroke-linecap="round"/>
+                <circle cx="94" cy="118" r="7" fill="#ffffff" stroke="#e5b822" stroke-width="2"/>
+
+                <!-- Tangan Kanan Acung Jempol Besar di Depan -->
+                <g class="jempol-gerak">
+                    <path d="M48,104 L30,108" stroke="#1b8a38" stroke-width="9" stroke-linecap="round"/>
+                    <!-- Kepalan Sarung Tangan Putih -->
+                    <rect x="14" y="96" width="21" height="22" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+                    <line x1="15" y1="103" x2="24" y2="103" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <line x1="15" y1="109" x2="24" y2="109" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <!-- Ibu Jari Tegak Besar -->
+                    <rect x="22" y="76" width="9" height="24" rx="4.5" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+                    <!-- Manset Emas -->
+                    <rect x="31" y="99" width="5" height="16" rx="2" fill="#e5b822"/>
+                </g>
+            </svg>
+        </button>
+    </div>
+
+    <footer>
+        &copy; 2026 SIPERFAS UIN Maulana Malik Ibrahim Malang — Proyek UAS Pengembangan Aplikasi Web
+    </footer>
+
+    <!-- Firebase Modular SDK v11 -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+        import {
+            getFirestore,
+            collection,
+            addDoc,
+            onSnapshot,
+            doc,
+            updateDoc,
+            deleteDoc,
+            query,
+            orderBy,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+        // =========================================================================
+        // GANTI OBJEK DI BAWAH INI DENGAN KONFIGURASI PROYEK FIREBASE ANDA
+        // =========================================================================
+        const firebaseConfig = {
+            apiKey: "GANTI_DENGAN_API_KEY_ANDA",
+            authDomain: "GANTI_DENGAN_PROJECT_ID.firebaseapp.com",
+            projectId: "GANTI_DENGAN_PROJECT_ID",
+            storageBucket: "GANTI_DENGAN_PROJECT_ID.firebasestorage.app",
+            messagingSenderId: "GANTI_DENGAN_SENDER_ID",
+            appId: "GANTI_DENGAN_APP_ID"
+        };
+        // =========================================================================
+
+        const PIN_ADMIN = "uinmalang2026";
+        let isAdmin = false;
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const laporanCol = collection(db, "laporan_fasilitas_uin");
+
+        let laporanList = [];
+
+        const formLaporan = document.getElementById('formLaporan');
+        const btnSubmit = document.getElementById('btnSubmit');
+        const daftarLaporanEl = document.getElementById('daftarLaporan');
+        const cariInput = document.getElementById('cariInput');
+        const filterStatus = document.getElementById('filterStatus');
+        const syncDot = document.getElementById('syncDot');
+        const syncText = document.getElementById('syncText');
+
+        // Elemen Mode Admin
+        const btnAdminToggle = document.getElementById('btnAdminToggle');
+        const adminBanner = document.getElementById('adminBanner');
+        const modalAdmin = document.getElementById('modalAdmin');
+        const inputPinAdmin = document.getElementById('inputPinAdmin');
+
+        // Elemen Maskot Sam Alim
+        const samBubble = document.getElementById('samBubble');
+        const samPesan = document.getElementById('samPesan');
+        const samToggle = document.getElementById('samToggle');
+        const samClose = document.getElementById('samClose');
+
+        function perbaruiTampilanAdmin() {
+            if (isAdmin) {
+                btnAdminToggle.classList.add('aktif');
+                btnAdminToggle.textContent = "🔓 Mode Admin: ON";
+                adminBanner.classList.add('tampil');
+            } else {
+                btnAdminToggle.classList.remove('aktif');
+                btnAdminToggle.textContent = "🔒 Mode Admin: OFF";
+                adminBanner.classList.remove('tampil');
+            }
+            renderLaporan();
+        }
+
+        btnAdminToggle.addEventListener('click', () => {
+            if (isAdmin) {
+                isAdmin = false;
+                perbaruiTampilanAdmin();
+            } else {
+                inputPinAdmin.value = "";
+                modalAdmin.classList.add('tampil');
+                inputPinAdmin.focus();
+            }
+        });
+
+        document.getElementById('btnBatalAdmin').addEventListener('click', () => {
+            modalAdmin.classList.remove('tampil');
+        });
+
+        document.getElementById('btnLogoutAdmin').addEventListener('click', () => {
+            isAdmin = false;
+            perbaruiTampilanAdmin();
+        });
+
+        document.getElementById('btnKonfirmasiAdmin').addEventListener('click', () => {
+            if (inputPinAdmin.value === PIN_ADMIN) {
+                isAdmin = true;
+                modalAdmin.classList.remove('tampil');
+                perbaruiTampilanAdmin();
+                samBubble.classList.remove('sembunyi');
+                samPesan.innerHTML = "Selamat bertugas, <strong>Admin Sarpras</strong>! 🛠️ Tombol ubah status & hapus laporan sudah diaktifkan.";
+            } else {
+                alert("PIN Admin salah! Gunakan PIN: uinmalang2026");
+            }
+        });
+
+        inputPinAdmin.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                document.getElementById('btnKonfirmasiAdmin').click();
+            }
+        });
+
+        function formatWaktuSekarang() {
+            const sekarang = new Date();
+            return sekarang.toLocaleDateString('id-ID', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            }) + ', ' + sekarang.toLocaleTimeString('id-ID', {
+                hour: '2-digit',
+                minute: '2-digit'
+            }) + ' WIB';
+        }
+
+        function updateStatistik() {
+            const total = laporanList.length;
+            const selesai = laporanList.filter(item => item.status === 'Selesai').length;
+            const proses = total - selesai;
+
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('prosesCount').textContent = proses;
+            document.getElementById('selesaiCount').textContent = selesai;
+        }
+
+        function renderLaporan() {
+            const kataKunci = cariInput.value.toLowerCase();
+            const statusDipilih = filterStatus.value;
+
+            const hasilFilter = laporanList.filter(item => {
+                const cocokTeks =
+                    (item.gedung || '').toLowerCase().includes(kataKunci) ||
+                    (item.fasilitas || '').toLowerCase().includes(kataKunci) ||
+                    (item.ruang || '').toLowerCase().includes(kataKunci) ||
+                    (item.nama || '').toLowerCase().includes(kataKunci) ||
+                    (item.kodeLaporan || '').toLowerCase().includes(kataKunci);
+
+                const cocokStatus = statusDipilih === 'Semua' || item.status === statusDipilih;
+                return cocokTeks && cocokStatus;
+            });
+
+            daftarLaporanEl.innerHTML = '';
+
+            if (hasilFilter.length === 0) {
+                daftarLaporanEl.innerHTML = `
+                    <div class="empty-state">
+                        <p><strong>Belum ada laporan yang ditampilkan.</strong></p>
+                        <p>Silakan kirim laporan baru melalui formulir di samping.</p>
+                    </div>
+                `;
+                updateStatistik();
+                return;
+            }
+
+            hasilFilter.forEach(item => {
+                const kelasTingkat =
+                    item.tingkat === 'Ringan' ? 'sev-ringan' :
+                    item.tingkat === 'Sedang' ? 'sev-sedang' : 'sev-berat';
+
+                const kelasStatus =
+                    item.status === 'Menunggu' ? 'status-menunggu' :
+                    item.status === 'Diproses' ? 'status-proses' : 'status-selesai';
+
+                const tombolAdminHTML = isAdmin ? `
+                    <div class="action-btns">
+                        <button class="btn-sm btn-status" data-docid="${item.docId}" data-status="${item.status}">Ubah Status</button>
+                        <button class="btn-sm btn-hapus" data-delid="${item.docId}" data-kode="${item.kodeLaporan}">Hapus</button>
+                    </div>
+                ` : `<span style="font-size:0.74rem; color:#94a3b8;">Hanya Admin yang dapat mengubah status</span>`;
+
+                const card = document.createElement('div');
+                card.className = 'report-item';
+                card.innerHTML = `
+                    <div class="report-header">
+                        <div>
+                            <div class="report-title">${item.fasilitas}</div>
+                            <div class="report-meta">
+                                <span><strong>${item.kodeLaporan}</strong></span>
+                                <span>• ${item.gedung} (${item.ruang})</span>
+                            </div>
+                        </div>
+                        <div class="badges">
+                            <span class="badge ${kelasTingkat}">${item.tingkat}</span>
+                            <span class="badge ${kelasStatus}">${item.status}</span>
+                        </div>
+                    </div>
+                    <div class="report-desc">${item.deskripsi}</div>
+                    <div class="report-actions">
+                        <span>Pelapor: <strong>${item.nama}</strong> (${item.nim}) • ${item.waktu}</span>
+                        ${tombolAdminHTML}
+                    </div>
+                `;
+                daftarLaporanEl.appendChild(card);
+            });
+
+            updateStatistik();
+        }
+
+        // Listener Real-Time Firestore
+        const q = query(laporanCol, orderBy("createdAt", "desc"));
+        onSnapshot(q, (snapshot) => {
+            syncDot.className = "dot online";
+            syncText.textContent = "Terhubung Real-Time";
+
+            laporanList = snapshot.docs.map(docSnap => ({
+                docId: docSnap.id,
+                ...docSnap.data()
+            }));
+
+            renderLaporan();
+        }, (error) => {
+            console.error("Firestore Error:", error);
+            syncDot.className = "dot error";
+            syncText.textContent = "Gagal Terhubung";
+            daftarLaporanEl.innerHTML = `
+                <div class="empty-state">
+                    <p><strong>Gagal mengambil data dari Firestore.</strong></p>
+                    <p>Pastikan <code>firebaseConfig</code> sudah diisi dan <em>Firestore Rules</em> mengizinkan baca/tulis.</p>
+                </div>
+            `;
+        });
+
+        // Kirim laporan baru ke Firestore
+        formLaporan.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            btnSubmit.disabled = true;
+            btnSubmit.textContent = "Mengirim ke Cloud...";
+
+            try {
+                const kodeAcak = 'LAP-' + Math.floor(100 + Math.random() * 900);
+                await addDoc(laporanCol, {
+                    kodeLaporan: kodeAcak,
+                    nama: document.getElementById('namaPelapor').value.trim(),
+                    nim: document.getElementById('nimNip').value.trim(),
+                    gedung: document.getElementById('lokasiGedung').value,
+                    ruang: document.getElementById('ruangSpesifik').value.trim(),
+                    fasilitas: document.getElementById('jenisFasilitas').value.trim(),
+                    tingkat: document.getElementById('tingkatKerusakan').value,
+                    deskripsi: document.getElementById('deskripsi').value.trim(),
+                    status: 'Menunggu',
+                    waktu: formatWaktuSekarang(),
+                    createdAt: serverTimestamp()
+                });
+                formLaporan.reset();
+
+                samBubble.classList.remove('sembunyi');
+                samPesan.innerHTML = "Mantap! 👍 Laporan <strong>" + kodeAcak + "</strong> berhasil dicatat Sam Alim dan menunggu tindak lanjut Admin.";
+            } catch (err) {
+                alert("Gagal menyimpan laporan: " + err.message);
+            } finally {
+                btnSubmit.disabled = false;
+                btnSubmit.textContent = "Kirim Laporan Kerusakan";
+            }
+        });
+
+        // Event delegation untuk tombol Admin
+        daftarLaporanEl.addEventListener('click', async function(e) {
+            if (!isAdmin) return;
+
+            const docIdStatus = e.target.getAttribute('data-docid');
+            const statusLama = e.target.getAttribute('data-status');
+            const docIdHapus = e.target.getAttribute('data-delid');
+            const kodeLaporan = e.target.getAttribute('data-kode');
+
+            if (docIdStatus) {
+                const urutan = ['Menunggu', 'Diproses', 'Selesai'];
+                const statusBaru = urutan[(urutan.indexOf(statusLama) + 1) % urutan.length];
+                try {
+                    await updateDoc(doc(db, "laporan_fasilitas_uin", docIdStatus), {
+                        status: statusBaru
+                    });
+                } catch (err) {
+                    alert("Gagal memperbarui status: " + err.message);
+                }
+            }
+
+            if (docIdHapus) {
+                if (confirm('Hapus laporan ' + kodeLaporan + ' secara permanen dari database?')) {
+                    try {
+                        await deleteDoc(doc(db, "laporan_fasilitas_uin", docIdHapus));
+                    } catch (err) {
+                        alert("Gagal menghapus laporan: " + err.message);
+                    }
+                }
+            }
+        });
+
+        // Interaksi Maskot Sam Alim
+        const sapaanAcak = [
+            "Semangat kuliahnya ya! Jangan lupa jaga fasilitas kampus Ulul Albab kita bersama. 💚",
+            "Nemu AC mati atau proyektor buram? Langsung isi form di sebelah kiri, rek!",
+            "Petugas sarpras bisa masuk lewat tombol Mode Admin di pojok kanan atas untuk update status perbaikan."
+        ];
+
+        samToggle.addEventListener('click', () => {
+            samBubble.classList.toggle('sembunyi');
+        });
+
+        samClose.addEventListener('click', () => {
+            samBubble.classList.add('sembunyi');
+        });
+
+        document.querySelectorAll('.sam-qbtn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const aksi = btn.getAttribute('data-aksi');
+                if (aksi === 'isi') {
+                    samPesan.innerHTML = "Isi <strong>Nama, NIM, Gedung</strong>, dan detail kerusakan di formulir, lalu klik <em>Kirim Laporan</em>.";
+                    document.getElementById('namaPelapor').focus();
+                } else if (aksi === 'status') {
+                    samPesan.innerHTML = "🟡 <strong>Menunggu</strong>: Baru masuk.<br>🔵 <strong>Diproses</strong>: Sedang dicek teknisi.<br>🟢 <strong>Selesai</strong>: Sudah diperbaiki!";
+                } else if (aksi === 'sapa') {
+                    const acak = sapaanAcak[Math.floor(Math.random() * sapaanAcak.length)];
+                    samPesan.innerHTML = acak;
+                }
+            });
+        });
+
+        cariInput.addEventListener('input', renderLaporan);
+        filterStatus.addEventListener('change', renderLaporan);
+    </script>
+</body>
+</html>
